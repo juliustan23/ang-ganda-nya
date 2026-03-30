@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Simple Mobile App UI</title>
+  <link rel="stylesheet" href="uhlol.css">
+</head>
+<body>
+  <div class="app" role="application" aria-label="Sample mobile app UI">
+    <header>
+      <h1 id="appTitle">Kung FOOD panda</h1>
+      <div id="headerRight">
+        <button class="btn secondary" id="profileBtn">Profile</button>
+      </div>
+    </header>
+
+    <!-- Screen 1: Login -->
+    <section id="screen-login" class="screen active" aria-hidden="false">
+      <h2>Login</h2>
+      <p class="desc">Enter credentials to access the app. This screen includes text fields and buttons.</p>
+
+      <div>
+        <div class="label">Username Text Field</div>
+        <input id="username" class="input" type="text" placeholder="Enter username" aria-label="Username">
+        <div class="label">Password Text Field</div>
+        <input id="password" class="input" type="password" placeholder="Enter password" aria-label="Password">
+        <div class="row">
+          <button id="loginBtn" class="btn">Login</button>
+          <button id="guestBtn" class="btn secondary">Continue as Guest</button>
+        </div>
+        <p class="desc"><strong>What each component does</strong>: Username and Password are text fields; Login validates input; Continue as Guest navigates to Home without credentials.</p>
+      </div>
+    </section>
+
+    <!-- Screen 2: Home -->
+    <section id="screen-home" class="screen" aria-hidden="true">
+      <h2>Home Menu</h2>
+      <div class="label">Search Text Field</div>
+      <input id="search" class="input" type="search" placeholder="Search dishes" aria-label="Search">
+      <p class="desc">Type to filter items. Press Add to Cart to trigger an event that updates the cart.</p>
+
+      <div id="itemsList">
+        <div class="card">
+          <div class="thumb">PZ</div>
+          <div style="flex:1">
+            <div class="item-title">Pepperoni Pizza</div>
+            <div class="muted">Tomato, cheese, pepperoni</div>
+          </div>
+          <div style="text-align:right">
+            <div class="muted">₱250</div>
+            <button class="btn" data-id="1" onclick="addToCart(1)">Add to Cart</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="thumb">BG</div>
+          <div style="flex:1">
+            <div class="item-title">Beef Burger</div>
+            <div class="muted">Lettuce, tomato, special sauce</div>
+          </div>
+          <div style="text-align:right">
+            <div class="muted">₱180</div>
+            <button class="btn" data-id="2" onclick="addToCart(2)">Add to Cart</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="thumb">SD</div>
+          <div style="flex:1">
+            <div class="item-title">Sinigang Dish</div>
+            <div class="muted">Tamarind soup with veggies</div>
+          </div>
+          <div style="text-align:right">
+            <div class="muted">₱220</div>
+            <button class="btn" data-id="3" onclick="addToCart(3)">Add to Cart</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <button id="viewCartBtn" class="btn">View Cart <span id="cartCount" class="cart-badge" style="display:none">0</span></button>
+        <button id="logoutBtn" class="btn secondary" style="margin-left:8px">Logout</button>
+      </div>
+
+      <p class="desc">Event examples: Add to Cart updates the cart count; View Cart navigates to the Cart screen; Logout returns to Login.</p>
+    </section>
+
+    <!-- Screen 3: Cart -->
+    <section id="screen-cart" class="screen" aria-hidden="true">
+      <h2>Your Cart</h2>
+      <div id="cartItems"></div>
+      <div style="margin-top:12px">
+        <button id="checkoutBtn" class="btn">Checkout</button>
+        <button id="backHomeBtn" class="btn secondary">Back to Home</button>
+      </div>
+      <p class="desc">Checkout triggers a confirmation event and clears the cart.</p>
+    </section>
+
+    <!-- Screen 4: Profile -->
+    <section id="screen-profile" class="screen" aria-hidden="true">
+      <h2>Profile</h2>
+      <div class="card">
+        <div style="flex:1">
+          <div class="item-title" id="profileName">Guest</div>
+          <div class="muted" id="profileEmail">Not signed in</div>
+        </div>
+        <div>
+          <button id="editProfileBtn" class="btn secondary">Edit</button>
+        </div>
+      </div>
+      <p class="desc">Profile screen shows user info and a Logout button. Edit opens a simple prompt to change name.</p>
+      <div style="margin-top:12px">
+        <button id="profileLogoutBtn" class="btn">Logout</button>
+      </div>
+    </section>
+
+    <div class="bottom-nav">
+      <div class="nav-btn" onclick="showScreen('screen-home')">Home</div>
+      <div class="nav-btn" onclick="showScreen('screen-cart')">Cart</div>
+      <div class="nav-btn" onclick="showScreen('screen-profile')">Profile</div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // JavaScript kept inline for now
+    const state = { user: null, cart: [] };
+
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => {
+        s.classList.remove('active');
+        s.setAttribute('aria-hidden','true');
+      });
+      const el = document.getElementById(id);
+      if(el){ el.classList.add('active'); el.setAttribute('aria-hidden','false'); }
+      const titles = { 'screen-login':'Foodie Mini App', 'screen-home':'Home Menu', 'screen-cart':'Your Cart', 'screen-profile':'Profile' };
+      document.getElementById('appTitle').textContent = titles[id] || 'App';
+    }
+
+    function toast(msg){
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.opacity = 1;
+      setTimeout(()=> t.style.opacity = 0, 1800);
+    }
+
+    document.getElementById('loginBtn').addEventListener('click', ()=>{
+      const u = document.getElementById('username').value.trim();
+      const p = document.getElementById('password').value.trim();
+      if(!u || !p){ toast('Please enter username and password'); return; }
+      state.user = { name: u, email: u + '@example.com' };
+      document.getElementById('profileName').textContent = state.user.name;
+      document.getElementById('profileEmail').textContent = state.user.email;
+      toast('Login successful');
+      showScreen('screen-home');
+    });
+
+    document.getElementById('guestBtn').addEventListener('click', ()=>{
+      state.user = { name: 'Guest', email: '' };
+      document.getElementById('profileName').textContent = 'Guest';
+      document.getElementById('profileEmail').textContent = 'Not signed in';
+      toast('Continuing as Guest');
+      showScreen('screen-home');
+    });
+
+    document.getElementById('profileBtn').addEventListener('click', ()=> showScreen('screen-profile'));
+    document.getElementById('logoutBtn').addEventListener('click', logout);
+    document.getElementById('profileLogoutBtn').addEventListener('click', logout);
+    function logout(){
+      state.user = null;
+      state.cart = [];
+      updateCartUI();
+      document.getElementById('username').value = '';
+      document.getElementById('password').value = '';
+      toast('Logged out');
+      showScreen('screen-login');
+    }
+
+    function addToCart(id){
+      const items = {1:{name:'Pepperoni Pizza', price:250},2:{name:'Beef Burger', price:180},3:{name:'Sinigang Dish', price:220}};
+      state.cart.push(items[id]);
+      updateCartUI();
+      toast(items[id].name + ' added to cart');
+    }
+
+    function updateCartUI(){
+      const count = state.cart.length;
+      const badge = document.getElementById('cartCount');
+      if(count>0){ badge.style.display='inline-block'; badge.textContent = count; } else { badge.style.display='none'; }
+      const container = document.getElementById('cartItems');
+      container.innerHTML = '';
+      if(count===0){ container.innerHTML = '<p class="muted">Cart is empty</p>'; return; }
+      state.cart.forEach((it, idx) => {
+        const div = document.createElement('div');
+        div.className = 'card';
+        div.innerHTML = `<div style="flex:1"><div class="item-title">${it.name}</div><div class="muted">₱${it.price}</div></div>
+                         <div><button class="btn secondary" onclick="removeFromCart(${idx})">Remove</button></div>`;
+        container.appendChild(div);
+      });
+    }
+
+    function removeFromCart(idx){
+      state.cart.splice(idx,1);
+      updateCartUI();
+      toast('Item removed');
+    }
+
+    document.getElementById('viewCartBtn').addEventListener('click', ()=> showScreen('screen-cart'));
+    document.getElementById('checkoutBtn').addEventListener('click', ()=>{
+      if(state.cart.length===0){ toast('Cart is empty'); return; }
+      const total = state.cart.reduce((s,i)=>s+i.price,0);
+      if(confirm('Confirm checkout. Total: ₱' + total)){
+        state.cart = [];
+        updateCartUI();
+        toast('Order placed. Thank you!');
+        showScreen('screen-home');
+      }
+    });
+    document.getElementById('backHomeBtn').addEventListener('click', ()=> showScreen('screen-home'));
+    document.getElementById('editProfileBtn').addEventListener('click', ()=>{
+      const newName = prompt('Enter display name', state.user ? state.user.name : 'Guest');
+      if(newName){ state.user = state.user || {}; state.user.name = newName; document.getElementById('profileName').textContent = newName; toast('Profile updated'); }
+    });
+    document.getElementById('search').addEventListener('input', (e)=>{
+      const q = e.target.value.toLowerCase();
+      document.querySelectorAll('#itemsList .card').forEach(card=>{
+        const title = card.querySelector('.item-title').textContent.toLowerCase();
+        card.style.display = title.includes(q) ? 'flex' : 'none';
+      });
+    });
+
+    updateCartUI();
+  </script>
+</body>
+</html>
